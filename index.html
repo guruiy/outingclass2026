@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b57">
+  <meta name="description" content="Portal informasi Outing Class 2026 SMA Negeri 1 Pagerbarang: pencarian peserta, daftar penghuni kamar, dan denah tempat duduk bus.">
+  <title>Outing Class 2026 | SMA Negeri 1 Pagerbarang</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script defer src="assets/js/site-meta.js"></script>
+  <script defer src="assets/js/data-kamar.js"></script>
+  <script defer src="assets/js/data-bus.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#beranda" aria-label="Outing Class 2026 - Beranda">
+        <span class="brand-mark" aria-hidden="true">OC</span>
+        <span class="brand-copy"><strong>OUTING CLASS 2026</strong><small>SMA NEGERI 1 PAGERBARANG</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <button class="nav-link active" data-tab="beranda">Beranda</button>
+        <button class="nav-link" data-tab="kamar">Daftar Kamar</button>
+        <button class="nav-link" data-tab="bus">Denah Bus</button>
+        <button class="nav-link" data-tab="statistik">Statistik</button>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Ganti tema" title="Mode gelap/terang"><span id="themeIcon">☾</span></button>
+        <button class="icon-button" id="fullscreenToggle" type="button" aria-label="Layar penuh" title="Layar penuh">⛶</button>
+        <button class="icon-button mobile-menu" id="mobileMenu" type="button" aria-label="Buka navigasi">☰</button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi ponsel">
+      <button data-tab="beranda">Beranda</button><button data-tab="kamar">Daftar Kamar</button><button data-tab="bus">Denah Bus</button><button data-tab="statistik">Statistik</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="beranda">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> PORTAL INFORMASI KEGIATAN</span>
+          <h1>Outing Class <span>2026</span></h1>
+          <p class="hero-school">SMA NEGERI 1 PAGERBARANG</p>
+          <p class="hero-desc">Temukan informasi pembagian kamar dan tempat duduk bus dengan mudah melalui satu halaman.</p>
+          <div class="hero-search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="globalSearch" class="hero-search" type="search" placeholder="Cari nama siswa, kelas, kamar, atau bus..." autocomplete="off" aria-label="Pencarian seluruh informasi">
+            <kbd>Ctrl K</kbd>
+            <button class="clear-search" id="clearSearch" type="button" aria-label="Hapus pencarian" hidden>×</button>
+          </div>
+          <p class="search-help">Pencarian dapat menggunakan nama lengkap, sebagian nama, atau kelas seperti XI.4.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-circle circle-one"></div><div class="hero-circle circle-two"></div>
+          <div class="hero-bus">🚌</div>
+          <div class="floating-card"><span>✦</span><div><b>Jelajahi perjalananmu</b><small>Informasi peserta dalam satu portal</small></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="quick-stats" aria-label="Ringkasan peserta">
+      <article class="stat-card"><span class="stat-icon icon-total">♧</span><div><strong id="statStudents">248</strong><small>Total siswa</small></div></article>
+      <article class="stat-card"><span class="stat-icon icon-girls">♀</span><div><strong id="statGirls">179</strong><small>Putri</small></div></article>
+      <article class="stat-card"><span class="stat-icon icon-boys">♂</span><div><strong id="statBoys">69</strong><small>Putra</small></div></article>
+      <article class="stat-card"><span class="stat-icon icon-rooms">▦</span><div><strong id="statRooms">63</strong><small>Kelompok kamar</small></div></article>
+      <article class="stat-card"><span class="stat-icon icon-bus">▤</span><div><strong id="statBuses">5</strong><small>Armada bus</small></div></article>
+    </section>
+
+    <section class="search-results-section" id="searchResultsSection" hidden aria-live="polite">
+      <div class="section-heading compact-heading"><div><span class="section-kicker">HASIL PENCARIAN</span><h2>Informasi yang ditemukan</h2><p id="searchResultCount">Ketik nama atau kelas untuk mencari.</p></div><button class="text-button" id="closeResults">Tutup hasil ×</button></div>
+      <div id="searchResults" class="search-results-grid"></div>
+    </section>
+
+    <section class="content-shell" id="contentShell">
+      <div class="section-heading"><div><span class="section-kicker">INFORMASI PESERTA</span><h2 id="sectionTitle">Selamat datang</h2><p id="sectionDescription">Pilih informasi yang ingin dilihat.</p></div><div class="heading-actions"><span class="updated-tag">DATA REVISI TERBARU</span></div></div>
+
+      <section class="tab-panel active" id="panel-beranda" aria-labelledby="sectionTitle">
+        <div class="welcome-grid">
+          <button class="feature-card feature-rooms" data-open-tab="kamar" type="button"><span class="feature-icon">▦</span><span class="feature-label">INFORMASI KAMAR</span><strong>Daftar Penghuni Kamar</strong><small>Lihat kelompok kamar putra dan putri, termasuk teman sekamar.</small><span class="feature-arrow">Lihat daftar →</span></button>
+          <button class="feature-card feature-buses" data-open-tab="bus" type="button"><span class="feature-icon">🚌</span><span class="feature-label">INFORMASI TRANSPORTASI</span><strong>Denah Tempat Duduk Bus</strong><small>Temukan bus dan nomor kursi berdasarkan nama siswa.</small><span class="feature-arrow">Lihat denah →</span></button>
+        </div>
+        <div class="home-bottom-grid">
+          <article class="info-card"><div class="card-heading"><div><span class="section-kicker">PESERTA</span><h3>Komposisi peserta</h3></div><span class="mini-icon">◉</span></div><div class="composition-bar"><span class="bar-girls" id="homeGirlsBar"></span><span class="bar-boys" id="homeBoysBar"></span></div><div class="legend-row"><span><i class="dot dot-girls"></i> Putri <b id="homeGirlsCount">179</b></span><span><i class="dot dot-boys"></i> Putra <b id="homeBoysCount">69</b></span></div></article>
+          <article class="info-card"><div class="card-heading"><div><span class="section-kicker">ROMBEL</span><h3>Peserta per kelas</h3></div><span class="mini-icon">▤</span></div><div id="homeClassList" class="mini-class-list"></div></article>
+        </div>
+        <p class="data-note">Informasi kamar dan bus ditampilkan berdasarkan dokumen pembagian terbaru yang telah disusun untuk kegiatan Outing Class 2026.</p>
+      </section>
+
+      <section class="tab-panel" id="panel-kamar" hidden>
+        <div class="filter-toolbar">
+          <label class="filter-control"><span>Jenis kamar</span><select id="roomGenderFilter"><option value="all">Putra dan putri</option><option value="P">Putri</option><option value="L">Putra</option></select></label>
+          <label class="filter-control"><span>Kelas</span><select id="roomClassFilter"><option value="all">Semua kelas</option><option>XI.1</option><option>XI.2</option><option>XI.3</option><option>XI.4</option><option>XI.5</option><option>XI.6</option><option>XI.7</option><option>XI.8</option></select></label>
+          <label class="filter-control"><span>Jumlah penghuni</span><select id="roomCountFilter"><option value="all">Semua jumlah</option><option value="4">4 penghuni</option><option value="3">3 penghuni</option><option value="2">2 penghuni</option></select></label>
+          <button class="outline-button" id="resetRoomFilters" type="button">Atur ulang</button><button class="primary-small" id="printRooms" type="button">Cetak daftar</button>
+        </div>
+        <div class="list-summary"><span id="roomResultCount">63 kelompok kamar</span><span>Urutan berdasarkan nomor kamar</span></div>
+        <div id="roomsGrid" class="rooms-grid"></div>
+        <div id="roomsEmpty" class="empty-state" hidden><span>⌕</span><b>Tidak ada kamar yang sesuai</b><small>Coba ubah kata kunci atau filter.</small></div>
+      </section>
+
+      <section class="tab-panel" id="panel-bus" hidden>
+        <div class="bus-toolbar"><div><span class="section-kicker">PILIH ARMADA</span><h3>Denah tempat duduk</h3><p>Pilih bus untuk melihat susunan kursi dan penumpangnya.</p></div><div class="bus-toolbar-actions"><div class="bus-select" id="busSelect"></div><button class="primary-small" id="printBus" type="button">Cetak denah</button></div></div>
+        <div class="bus-detail-top" id="busDetailTop"></div>
+        <div class="bus-scroll-note">Geser denah ke samping pada layar kecil untuk melihat seluruh kursi.</div>
+        <div class="bus-viewport"><div class="bus-body" id="busBody">
+          <div class="bus-front-area"><div class="front-door"><span class="door-marker"></span><b>PINTU DEPAN</b></div><div class="bus-summary" id="busSummary"></div><div class="driver-box"><span class="steering">◉</span><b>DRIVER</b></div></div>
+          <div class="regular-seat-grid" id="regularSeatGrid"></div>
+          <div class="rear-step-grid" id="rearStepGrid"></div>
+          <div class="rear-door"><span class="door-marker"></span><b>PINTU BELAKANG</b></div>
+          <div class="bench-label">BANGKU BELAKANG · 6 KURSI · KHUSUS SISWA PUTRA</div>
+          <div class="bench-grid" id="benchGrid"></div>
+          <div class="bus-legend"><span><i class="legend-seat legend-girl"></i> Putri</span><span><i class="legend-seat legend-boy"></i> Putra</span><span><i class="legend-seat legend-staff"></i> Pembina</span></div>
+        </div></div>
+        <div class="bus-footer-info" id="busFooterInfo"></div>
+      </section>
+
+      <section class="tab-panel" id="panel-statistik" hidden>
+        <div class="stats-overview-grid" id="statsOverview"></div>
+        <article class="info-card class-stats-card"><div class="card-heading"><div><span class="section-kicker">DISTRIBUSI PESERTA</span><h3>Jumlah siswa per kelas</h3></div></div><div id="classStatsList" class="class-stats-list"></div></article>
+        <div class="gender-summary-grid"><article class="gender-summary girl-summary"><span>♀</span><div><b>179</b><small>Siswa putri</small></div></article><article class="gender-summary boy-summary"><span>♂</span><div><b>69</b><small>Siswa putra</small></div></article></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner"><div><b>OUTING CLASS 2026</b><p>SMA NEGERI 1 PAGERBARANG</p></div><div class="footer-right"><span>Portal informasi peserta</span><small>Data disajikan untuk kebutuhan informasi kegiatan sekolah.</small></div></div>
+  </footer>
+  <button class="back-top" id="backTop" type="button" aria-label="Kembali ke atas">↑</button>
+</body>
+</html>
