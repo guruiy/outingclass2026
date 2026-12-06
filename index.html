@@ -4,12 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173b57">
-  <meta name="description" content="Portal informasi Outing Class 2026 SMA Negeri 1 Pagerbarang: pencarian peserta, daftar penghuni kamar, dan denah tempat duduk bus.">
+  <meta name="description" content="Portal informasi resmi Outing Class 2026 SMA Negeri 1 Pagerbarang: pencarian peserta, daftar penghuni &amp; nomor kamar hotel, serta denah tempat duduk bus.">
   <title>Outing Class 2026 | SMA Negeri 1 Pagerbarang</title>
+  <link rel="canonical" href="https://guruiy.github.io/outingclass2026/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="Outing Class 2026 | SMA Negeri 1 Pagerbarang">
+  <meta property="og:title" content="Outing Class 2026 | SMA Negeri 1 Pagerbarang">
+  <meta property="og:description" content="Portal informasi resmi Outing Class 2026 SMA Negeri 1 Pagerbarang: cek nama peserta, daftar penghuni &amp; nomor kamar hotel, serta denah tempat duduk bus.">
+  <meta property="og:url" content="https://guruiy.github.io/outingclass2026/">
+  <meta property="og:image" content="https://guruiy.github.io/outingclass2026/assets/img/logo-smanspaba.jpg">
+  <meta property="og:image:secure_url" content="https://guruiy.github.io/outingclass2026/assets/img/logo-smanspaba.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="552">
+  <meta property="og:image:height" content="552">
+  <meta property="og:image:alt" content="Logo SMA Negeri 1 Pagerbarang">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Outing Class 2026 | SMA Negeri 1 Pagerbarang">
+  <meta name="twitter:description" content="Portal informasi resmi Outing Class 2026 SMA Negeri 1 Pagerbarang: cek nama peserta, daftar penghuni &amp; nomor kamar hotel, serta denah tempat duduk bus.">
+  <meta name="twitter:image" content="https://guruiy.github.io/outingclass2026/assets/img/logo-smanspaba.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Outing Class 2026 | SMA Negeri 1 Pagerbarang",
+    "url": "https://guruiy.github.io/outingclass2026/",
+    "description": "Portal informasi resmi Outing Class 2026 SMA Negeri 1 Pagerbarang: pencarian peserta, daftar penghuni dan nomor kamar hotel, serta denah tempat duduk bus.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "All",
+    "inLanguage": "id"
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/img/logo-smanspaba.jpg">
   <link rel="stylesheet" href="assets/css/style.css">
   <script defer src="assets/js/site-meta.js"></script>
   <script defer src="assets/js/data-kamar.js"></script>
+  <script defer src="assets/js/data-nomor-kamar.js"></script>
   <script defer src="assets/js/data-bus.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
@@ -18,7 +49,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#beranda" aria-label="Outing Class 2026 - Beranda">
-        <span class="brand-mark" aria-hidden="true">OC</span>
+        <span class="brand-mark"><img src="assets/img/logo-smanspaba.jpg" alt="Logo SMA Negeri 1 Pagerbarang" width="42" height="42"></span>
         <span class="brand-copy"><strong>OUTING CLASS 2026</strong><small>SMA NEGERI 1 PAGERBARANG</small></span>
       </a>
       <nav class="main-nav" aria-label="Navigasi utama">
@@ -97,6 +128,7 @@
           <label class="filter-control"><span>Jumlah penghuni</span><select id="roomCountFilter"><option value="all">Semua jumlah</option><option value="4">4 penghuni</option><option value="3">3 penghuni</option><option value="2">2 penghuni</option></select></label>
           <button class="outline-button" id="resetRoomFilters" type="button">Atur ulang</button><button class="primary-small" id="printRooms" type="button">Cetak daftar</button>
         </div>
+        <div id="hotelRoomBanner" class="hotel-room-banner"></div>
         <div class="list-summary"><span id="roomResultCount">63 kelompok kamar</span><span>Urutan berdasarkan nomor kamar</span></div>
         <div id="roomsGrid" class="rooms-grid"></div>
         <div id="roomsEmpty" class="empty-state" hidden><span>⌕</span><b>Tidak ada kamar yang sesuai</b><small>Coba ubah kata kunci atau filter.</small></div>
@@ -110,9 +142,8 @@
           <div class="bus-front-area"><div class="front-door"><span class="door-marker"></span><b>PINTU DEPAN</b></div><div class="bus-summary" id="busSummary"></div><div class="driver-box"><span class="steering">◉</span><b>DRIVER</b></div></div>
           <div class="regular-seat-grid" id="regularSeatGrid"></div>
           <div class="rear-step-grid" id="rearStepGrid"></div>
-          <div class="rear-door"><span class="door-marker"></span><b>PINTU BELAKANG</b></div>
-          <div class="bench-label">BANGKU BELAKANG · 6 KURSI · KHUSUS SISWA PUTRA</div>
           <div class="bench-grid" id="benchGrid"></div>
+          <div class="bench-label">BANGKU BELAKANG · 6 KURSI · KHUSUS SISWA PUTRA</div>
           <div class="bus-legend"><span><i class="legend-seat legend-girl"></i> Putri</span><span><i class="legend-seat legend-boy"></i> Putra</span><span><i class="legend-seat legend-staff"></i> Pembina</span></div>
         </div></div>
         <div class="bus-footer-info" id="busFooterInfo"></div>

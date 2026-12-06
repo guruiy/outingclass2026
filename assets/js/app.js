@@ -1,6 +1,8 @@
 (() => {
   'use strict';
   const rooms = window.OUTING_ROOMS || [];
+  const hotelRooms = window.OUTING_HOTEL_ROOMS || {};
+  const hotelMeta = window.OUTING_HOTEL_META || {};
   const buses = window.OUTING_BUSES || [];
   const meta = window.OUTING_META || {};
   const $ = (s, root=document) => root.querySelector(s);
@@ -8,11 +10,12 @@
   const normalize = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const classSort = (a,b) => Number(a.split('.')[1])-Number(b.split('.')[1]);
+  const getHotelRoom = room => String(room?.hotelRoom ?? hotelRooms[room?.id] ?? '').trim();
   const allStudents = [];
   const roomIndex = new Map();
   const busIndex = new Map();
   rooms.forEach(room => room.people.forEach(person => {
-    const item = {...person, roomId:room.id, roomLabel:room.label, roomNumber:room.number};
+    const item = {...person, roomId:room.id, roomLabel:room.label, roomNumber:room.number, hotelRoom:getHotelRoom(room)};
     allStudents.push(item); roomIndex.set(normalize(item.name), item);
   }));
   buses.forEach(bus => bus.seats.forEach(seat => {
@@ -61,14 +64,27 @@
   }
 
   function renderRooms() {
+    const assignedHotelCount = rooms.filter(r => getHotelRoom(r)).length;
+    const banner = $('#hotelRoomBanner');
+    if (banner) {
+      banner.classList.toggle('is-ready', assignedHotelCount > 0);
+      if (assignedHotelCount > 0) {
+        const hotelLabel = hotelMeta.hotelName ? ` · <strong>${escapeHTML(hotelMeta.hotelName)}</strong>` : '';
+        banner.innerHTML = `<span><strong>Nomor Kamar Hotel</strong>${hotelLabel}: ${assignedHotelCount} dari ${rooms.length} kelompok kamar sudah terisi.</span><span class="hotel-room-pill">Data terbarui</span>`;
+      } else {
+        banner.innerHTML = `<span><strong>Nomor Kamar Hotel:</strong> Kolom nomor kamar telah disiapkan dan akan terisi setelah daftar resmi dari pihak biro diunggah.</span><span class="hotel-room-pill">Menunggu data biro</span>`;
+      }
+    }
     let list=rooms.filter(r => (roomGender==='all'||r.gender===roomGender) && (roomCount==='all'||r.count===Number(roomCount)) && (roomClass==='all'||r.people.some(p=>p.class===roomClass)));
     const q=normalize(currentQuery);
-    if(q) list=list.filter(r=>normalize(r.label).includes(q)||r.people.some(p=>normalize(p.name).includes(q)||normalize(p.class).includes(q)));
+    if(q) list=list.filter(r=>normalize(r.label).includes(q)||normalize(getHotelRoom(r)).includes(q)||r.people.some(p=>normalize(p.name).includes(q)||normalize(p.class).includes(q)));
     $('#roomResultCount').textContent=`${list.length} kelompok kamar ditemukan`;
     $('#roomsGrid').innerHTML=list.map(r=>{
       const highlighted = selectedStudent && r.people.some(p=>normalize(p.name)===selectedStudent);
+      const hotelRoom = getHotelRoom(r);
       return `<article class="room-card ${highlighted?'is-highlight':''}" id="room-${r.id}">
         <div class="room-card-header"><div class="room-title"><span class="room-symbol ${r.gender}">${r.gender==='P'?'♀':'♂'}</span><div><b>${escapeHTML(r.label.toUpperCase())}</b><small>${r.gender==='P'?'Kamar putri':'Kamar putra'}</small></div></div><span class="count-pill ${r.count<4?'partial':''}">${r.count} penghuni</span></div>
+        <div class="room-hotel-row ${hotelRoom?'is-assigned':'is-pending'}"><span class="hotel-label">No. Kamar Hotel</span><strong class="hotel-value">${hotelRoom?escapeHTML(hotelRoom):'Belum ditentukan'}</strong></div>
         <ol class="room-students">${r.people.map((p,i)=>`<li class="${selectedStudent===normalize(p.name)?'is-hit':''}"><span class="person-no">${i+1}</span><span class="person-name">${escapeHTML(p.name)}</span><span class="class-tag">${escapeHTML(p.class)}</span></li>`).join('')}</ol>
       </article>`;
     }).join('');
@@ -105,7 +121,7 @@
       rows+=`<div class="bus-row"><div class="seat-side">${seatHTML(map.get(n))}${seatHTML(map.get(n+1))}</div><div class="seat-side">${seatHTML(map.get(n+2))}${seatHTML(map.get(n+3))}</div></div>`;
     }
     $('#regularSeatGrid').innerHTML=rows;
-    $('#rearStepGrid').innerHTML=`<div class="rear-pair rear-pair-41">${seatHTML(map.get(41))}${seatHTML(map.get(42))}</div><div class="rear-pair rear-pair-43">${seatHTML(map.get(43))}${seatHTML(map.get(44))}</div><div class="rear-pair rear-pair-45">${seatHTML(map.get(45))}${seatHTML(map.get(46))}</div>`;
+    $('#rearStepGrid').innerHTML=`<div class="rear-door"><span class="door-marker"></span><b>PINTU BELAKANG</b></div><div class="rear-pair rear-pair-41">${seatHTML(map.get(41))}${seatHTML(map.get(42))}</div><div class="rear-pair rear-pair-43">${seatHTML(map.get(43))}${seatHTML(map.get(44))}</div><div class="rear-pair rear-pair-45">${seatHTML(map.get(45))}${seatHTML(map.get(46))}</div>`;
     $('#benchGrid').innerHTML=Array.from({length:6},(_,i)=>seatHTML(map.get(47+i))).join('');
     $('#busFooterInfo').innerHTML=`<span>Jumlah siswa <strong>${bus.students}</strong> · Pembina denah <strong>${staffF+staffM}</strong></span><span>Kursi 47–52: khusus siswa putra; pembina putra tidak ditempatkan di bangku ini.</span>`;
     if(selectedStudent){
@@ -119,15 +135,17 @@
     if(!q){panel.hidden=true;return;}
     const matches=allStudents.map(p=>{
       const room=p; const key=normalize(p.name); const bs=busIndex.get(key)||[]; const b=bs[0];
-      const hay=[p.name,p.class,p.roomLabel,p.gender==='P'?'putri':'putra',`bus ${b?.bus||''}`,`kursi ${b?.seat||''}`].map(normalize).join('|');
-      let score=0;if(normalize(p.name)===q)score=100;else if(normalize(p.name).startsWith(q))score=80;else if(normalize(p.name).includes(q))score=60;else if(normalize(p.class).includes(q)||normalize(p.roomLabel).includes(q)||normalize(`bus ${b?.bus||''}`).includes(q)||normalize(`kursi ${b?.seat||''}`).includes(q))score=35;
+      const hotelText=p.hotelRoom?`kamar hotel ${p.hotelRoom}`:'';
+      const hay=[p.name,p.class,p.roomLabel,hotelText,p.gender==='P'?'putri':'putra',`bus ${b?.bus||''}`,`kursi ${b?.seat||''}`].map(normalize).join('|');
+      let score=0;if(normalize(p.name)===q)score=100;else if(normalize(p.name).startsWith(q))score=80;else if(normalize(p.name).includes(q))score=60;else if(normalize(p.class).includes(q)||normalize(p.roomLabel).includes(q)||(p.hotelRoom&&normalize(p.hotelRoom).includes(q))||normalize(`bus ${b?.bus||''}`).includes(q)||normalize(`kursi ${b?.seat||''}`).includes(q))score=35;
       return {p,b,score,hay};
     }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name,'id'));
     $('#searchResultCount').textContent=matches.length?`${matches.length} siswa cocok dengan pencarian “${query}”.`:`Tidak ditemukan hasil untuk “${query}”.`;
     if(!matches.length){$('#searchResults').innerHTML='<div class="empty-results">Nama atau informasi tidak ditemukan. Periksa kembali ejaan atau coba kata kunci lain.</div>';panel.hidden=false;return;}
     $('#searchResults').innerHTML=matches.slice(0,30).map(x=>{
       const g=x.p.gender==='P'?'Putri':'Putra';
-      return `<article class="result-card"><span class="result-avatar">${escapeHTML(x.p.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join(''))}</span><div class="result-main"><b>${escapeHTML(x.p.name)}</b><small>${escapeHTML(x.p.class)} · ${g} · ${escapeHTML(x.p.roomLabel)} · Bus ${x.b?.bus||'-'} kursi ${x.b?.seat||'-'}</small></div><div class="result-actions"><button class="tiny-action" data-result-room="${escapeHTML(x.p.name)}">Lihat kamar</button><button class="tiny-action" data-result-bus="${escapeHTML(x.p.name)}">Lihat bus</button></div></article>`;
+      const hotelInfo=x.p.hotelRoom?` · No. Kamar ${escapeHTML(x.p.hotelRoom)}`:'';
+      return `<article class="result-card"><span class="result-avatar">${escapeHTML(x.p.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join(''))}</span><div class="result-main"><b>${escapeHTML(x.p.name)}</b><small>${escapeHTML(x.p.class)} · ${g} · ${escapeHTML(x.p.roomLabel)}${hotelInfo} · Bus ${x.b?.bus||'-'} kursi ${x.b?.seat||'-'}</small></div><div class="result-actions"><button class="tiny-action" data-result-room="${escapeHTML(x.p.name)}">Lihat kamar</button><button class="tiny-action" data-result-bus="${escapeHTML(x.p.name)}">Lihat bus</button></div></article>`;
     }).join('')+(matches.length>30?`<div class="empty-results">Menampilkan 30 dari ${matches.length} hasil. Tambahkan kata kunci untuk mempersempit pencarian.</div>`:'');
     panel.hidden=false;
   }
