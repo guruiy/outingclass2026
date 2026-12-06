@@ -1,0 +1,15 @@
+{
+  "name": "outingclass2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portal informasi Outing Class 2026 SMA Negeri 1 Pagerbarang",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js && node --check assets/js/site-meta.js && node --check assets/js/data-kamar.js && node --check assets/js/data-bus.js && node --check assets/js/app.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
