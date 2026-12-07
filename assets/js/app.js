@@ -59,7 +59,7 @@
     $('#homeGirlsCount').textContent=meta.female; $('#homeBoysCount').textContent=meta.male;
     $('#homeGirlsBar').style.width=(meta.female/meta.students*100)+'%'; $('#homeBoysBar').style.width=(meta.male/meta.students*100)+'%';
     $('#homeClassList').innerHTML=Object.entries(meta.classes).sort((a,b)=>classSort(a[0],b[0])).map(([c,v])=>`<div class="mini-class"><b>${c}</b><small>${v.total} siswa</small></div>`).join('');
-    $('#statsOverview').innerHTML=[['248','Total siswa'],['179','Putri'],['69','Putra'],['63','Kelompok kamar']].map(([n,l])=>`<div class="stats-overview-card"><small>${l}</small><strong>${n}</strong></div>`).join('');
+    $('#statsOverview').innerHTML=[[meta.students,'Total siswa'],[meta.female,'Putri'],[meta.male,'Putra'],[meta.rooms,'Kelompok kamar']].map(([n,l])=>`<div class="stats-overview-card"><small>${l}</small><strong>${n}</strong></div>`).join('');
     $('#classStatsList').innerHTML=Object.entries(meta.classes).sort((a,b)=>classSort(a[0],b[0])).map(([c,v])=>`<div class="class-stat-row"><strong>${c}</strong><div class="class-stat-bar"><span class="class-stat-f" style="width:${v.female/v.total*100}%"></span><span class="class-stat-m" style="width:${v.male/v.total*100}%"></span></div><span class="class-stat-total">${v.total}</span></div>`).join('')+`<div class="class-stat-legend"><span>● Putri</span><span>● Putra</span><span>Angka kanan = total</span></div>`;
   }
 
@@ -83,7 +83,7 @@
       const highlighted = selectedStudent && r.people.some(p=>normalize(p.name)===selectedStudent);
       const hotelRoom = getHotelRoom(r);
       return `<article class="room-card ${highlighted?'is-highlight':''}" id="room-${r.id}">
-        <div class="room-card-header"><div class="room-title"><span class="room-symbol ${r.gender}">${r.gender==='P'?'♀':'♂'}</span><div><b>${escapeHTML(r.label.toUpperCase())}</b><small>${r.gender==='P'?'Kamar putri':'Kamar putra'}</small></div></div><span class="count-pill ${r.count<4?'partial':''}">${r.count} penghuni</span></div>
+        <div class="room-card-header"><div class="room-title"><span class="room-symbol ${r.gender}">${r.gender==='P'?'♀':'♂'}</span><div><b>${escapeHTML(r.label.toUpperCase())}</b><small>${r.gender==='P'?'Kamar putri':'Kamar putra'}</small></div></div><span class="count-pill ${r.count>4?'extra':r.count<4?'partial':''}">${r.count} penghuni</span></div>
         <div class="room-hotel-row ${hotelRoom?'is-assigned':'is-pending'}"><span class="hotel-label">No. Kamar Hotel</span><strong class="hotel-value">${hotelRoom?escapeHTML(hotelRoom):'Belum ditentukan'}</strong></div>
         <ol class="room-students">${r.people.map((p,i)=>`<li class="${selectedStudent===normalize(p.name)?'is-hit':''}"><span class="person-no">${i+1}</span><span class="person-name">${escapeHTML(p.name)}</span><span class="class-tag">${escapeHTML(p.class)}</span></li>`).join('')}</ol>
       </article>`;
@@ -92,7 +92,9 @@
   }
 
   function seatHTML(seat) {
+    if (!seat) return '';
     const isStaff=seat.type==='staff';
+    const isAisle=String(seat.number).startsWith('T');
     let label=seat.name;
     if(isStaff){
       label=label.replace('PEMBINA PUTRI - ','').replace('PEMBINA PUTRA - ','').replace('NON WALI KELAS','NON WALI');
@@ -101,10 +103,9 @@
     const queryKey=normalize(currentQuery);
     const highlight=(selectedStudent && key===selectedStudent) || (queryKey.length>=3 && seat.type==='student' && key.includes(queryKey));
     const dim=selectedStudent && !highlight && seat.type==='student';
-    return `<div class="seat gender-${seat.gender} ${isStaff?'staff-seat':''} ${highlight?'is-highlight':''} ${dim?'is-dim':''}" data-seat="${seat.number}" data-name="${escapeHTML(seat.name)}" title="Kursi ${seat.number} · ${escapeHTML(seat.name)} · ${escapeHTML(seat.class)}">
-      <span class="seat-number">${seat.number}</span><span class="seat-name">${escapeHTML(label)}</span><span class="seat-class">${isStaff?'PBN':escapeHTML(seat.class)}</span></div>`;
+    return `<div class="seat gender-${seat.gender} ${isStaff?'staff-seat':''} ${isAisle?'aisle-seat':''} ${highlight?'is-highlight':''} ${dim?'is-dim':''}" data-seat="${seat.number}" data-name="${escapeHTML(seat.name)}" title="Kursi ${seat.number} · ${escapeHTML(seat.name)} · ${escapeHTML(seat.class)}">
+      <span class="seat-number">${seat.number}</span><span class="seat-name">${escapeHTML(label)}</span><span class="seat-class">${escapeHTML(seat.class)}</span></div>`;
   }
-  function pairFor(bus, a, b) { return [bus.seats.find(s=>s.number===a),bus.seats.find(s=>s.number===b)]; }
   function renderBus() {
     const bus=buses.find(b=>b.number===currentBus); if(!bus)return;
     $('#busSelect').innerHTML=buses.map(b=>`<button class="bus-choice ${b.number===currentBus?'active':''}" data-bus="${b.number}" type="button">BUS ${b.number}</button>`).join('');
@@ -112,18 +113,20 @@
     const boys=bus.seats.filter(s=>s.type==='student'&&s.gender==='L').length;
     const staffF=bus.seats.filter(s=>s.type==='staff'&&s.gender==='P').length;
     const staffM=bus.seats.filter(s=>s.type==='staff'&&s.gender==='L').length;
-    $('#busDetailTop').innerHTML=`<div class="bus-detail-title"><b>BUS ${bus.number} · 52 KURSI</b><small>${escapeHTML(bus.classes)}</small></div><div class="bus-totals"><span>Putri: <b>${girls}</b></span><span>Putra: <b>${boys}</b></span><span>Pembina: <b>${staffF+staffM}</b></span></div>`;
+    $('#busDetailTop').innerHTML=`<div class="bus-detail-title"><b>BUS ${bus.number} · ${bus.seats.length} KURSI</b><small>${escapeHTML(bus.classes)}${bus.lead?` · ${escapeHTML(bus.lead)}`:''}</small></div><div class="bus-totals"><span>Putri: <b>${girls}</b></span><span>Putra: <b>${boys}</b></span><span>Pembina: <b>${staffF+staffM}</b> (${staffM} L, ${staffF} P)</span></div>`;
     $('#busSummary').innerHTML=`<strong>ISI BUS ${bus.number}</strong><br>${escapeHTML(bus.classes)}<br><span style="color:#b45d87">Putri ${girls+staffF}</span> · <span style="color:#4c70ad">Putra ${boys+staffM}</span>`;
     const map=new Map(bus.seats.map(s=>[s.number,s]));
     let rows='';
-    for(let i=0;i<10;i++){
+    for(let i=0;i<8;i++){
       const n=1+i*4;
-      rows+=`<div class="bus-row"><div class="seat-side">${seatHTML(map.get(n))}${seatHTML(map.get(n+1))}</div><div class="seat-side">${seatHTML(map.get(n+2))}${seatHTML(map.get(n+3))}</div></div>`;
+      rows+=`<div class="bus-row"><div class="seat-side">${seatHTML(map.get(n))}${seatHTML(map.get(n+1))}</div><div class="bus-aisle"></div><div class="seat-side">${seatHTML(map.get(n+2))}${seatHTML(map.get(n+3))}</div></div>`;
     }
+    rows+=`<div class="bus-row"><div class="seat-side">${seatHTML(map.get(33))}${seatHTML(map.get(34))}</div><div class="bus-aisle">${seatHTML(map.get('T1'))}</div><div class="seat-side">${seatHTML(map.get(35))}${seatHTML(map.get(36))}</div></div>`;
+    rows+=`<div class="bus-row"><div class="seat-side">${seatHTML(map.get(37))}${seatHTML(map.get(38))}</div><div class="bus-aisle">${seatHTML(map.get('T2'))}</div><div class="seat-side">${seatHTML(map.get(39))}${seatHTML(map.get(40))}</div></div>`;
     $('#regularSeatGrid').innerHTML=rows;
-    $('#rearStepGrid').innerHTML=`<div class="rear-door"><span class="door-marker"></span><b>PINTU BELAKANG</b></div><div class="rear-pair rear-pair-41">${seatHTML(map.get(41))}${seatHTML(map.get(42))}</div><div class="rear-pair rear-pair-43">${seatHTML(map.get(43))}${seatHTML(map.get(44))}</div><div class="rear-pair rear-pair-45">${seatHTML(map.get(45))}${seatHTML(map.get(46))}</div>`;
-    $('#benchGrid').innerHTML=Array.from({length:6},(_,i)=>seatHTML(map.get(47+i))).join('');
-    $('#busFooterInfo').innerHTML=`<span>Jumlah siswa <strong>${bus.students}</strong> · Pembina denah <strong>${staffF+staffM}</strong></span><span>Kursi 47–52: khusus siswa putra; pembina putra tidak ditempatkan di bangku ini.</span>`;
+    $('#rearStepGrid').innerHTML=`<div class="rear-door"><span class="door-marker"></span><b>PINTU BELAKANG</b></div><div class="bus-aisle">${seatHTML(map.get('T3'))}</div><div class="rear-pair">${seatHTML(map.get(41))}${seatHTML(map.get(42))}</div><div class="rear-pair rear-pair-43">${seatHTML(map.get(43))}${seatHTML(map.get(44))}</div><div class="bus-aisle"></div><div></div>`;
+    $('#benchGrid').innerHTML=Array.from({length:6},(_,i)=>seatHTML(map.get(45+i))).join('');
+    $('#busFooterInfo').innerHTML=`<span>Jumlah siswa <strong>${bus.students}</strong> · Pembina <strong>${staffF+staffM}</strong> · Total penumpang <strong>${bus.seats.length}</strong></span><span>T1–T3: kursi lorong tengah · Kursi 45–50: bangku paling belakang (6 kursi khusus siswa putra).</span>`;
     if(selectedStudent){
       const seat=bus.seats.find(s=>s.type==='student'&&normalize(s.name)===selectedStudent);
       if(seat){const el=$(`[data-seat="${seat.number}"]`); if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}),90);}

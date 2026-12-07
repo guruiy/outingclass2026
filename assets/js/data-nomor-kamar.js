@@ -1,4 +1,4 @@
-// Pemetaan Nomor Kamar Hotel untuk 63 kelompok kamar Outing Class 2026.
+// Pemetaan Nomor Kamar Hotel untuk 61 kelompok kamar Outing Class 2026.
 // Isi nilai string pada masing-masing kode kamar (contoh: "P01": "201" atau "L01": "305")
 // setelah daftar nomor kamar resmi dari pihak biro diterima.
 window.OUTING_HOTEL_META = {
@@ -51,7 +51,6 @@ window.OUTING_HOTEL_ROOMS = {
   P42: '', // Putri 42
   P43: '', // Putri 43
   P44: '', // Putri 44
-  P45: '', // Putri 45
   L01: '', // Putra 1
   L02: '', // Putra 2
   L03: '', // Putra 3
@@ -68,6 +67,5 @@ window.OUTING_HOTEL_ROOMS = {
   L14: '', // Putra 14
   L15: '', // Putra 15
   L16: '', // Putra 16
-  L17: '', // Putra 17
-  L18: ''  // Putra 18
+  L17: ''  // Putra 17
 };
